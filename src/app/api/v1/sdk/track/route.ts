@@ -44,7 +44,8 @@ const trackSchema = z.object({
 
 export async function POST(req: NextRequest) {
   // Rate limit by IP
-  const ip = req.ip ?? req.headers.get("x-forwarded-for") ?? "unknown";
+  // NextRequest may not expose `ip` in all environments; fall back to X-Forwarded-For header
+  const ip = (req as any).ip ?? req.headers.get("x-forwarded-for") ?? "unknown";
   if (isRateLimited(ip)) {
     return NextResponse.json(
       { error: "Rate limit exceeded" },
